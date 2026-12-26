@@ -1,0 +1,33 @@
+name: TruffleHog secret scan
+# Layer 2 (CI): second scanner. --only-verified reports only credentials TruffleHog
+# could confirm are live, so unverified pattern noise does not fail the job.
+# The action output lists detector, file and line only, never the secret value.
+# Pull requests only: this repository's feed commits to main every hour, and a
+# push trigger would spend Actions minutes on every automated commit.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trufflehog-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trufflehog:
+    name: trufflehog
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history so the pull request base and push "before" commit are present.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: TruffleHog (verified secrets only)
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
+        with:
+          version: 3.101.0
+          extra_args: --only-verified
