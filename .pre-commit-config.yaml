@@ -1,0 +1,9 @@
+# Layer 2 (local): Gitleaks scans staged changes before a commit is created.
+# Enable once per clone: pipx install pre-commit && pre-commit install
+# The upstream hook runs `gitleaks git --pre-commit --redact --staged`, so matches are redacted.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged secrets, redacted)
