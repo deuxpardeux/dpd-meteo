@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(printenv)",
+      "Bash(printenv *)",
+      "Bash(env)",
+      "Bash(env -0)",
+      "Bash(env -0 *)",
+      "Bash(export -p)",
+      "Bash(export -p *)",
+      "Bash(declare -p)",
+      "Bash(declare -p *)",
+      "Bash(declare -x)",
+      "Bash(declare -x *)",
+      "Bash(echo $OP_*)",
+      "Bash(echo ${OP_*)",
+      "Bash(echo \"$OP_*)",
+      "Bash(printf *$OP_*)",
+      "Bash(cat .env)",
+      "Bash(cat .env.*)",
+      "Bash(cat ./.env)",
+      "Bash(cat ./.env.*)",
+      "Bash(cat */.env)",
+      "Bash(cat */.env.*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": false,
+    "credentials": {
+      "files": [
+        { "path": "~/.ssh", "mode": "deny" },
+        { "path": "~/.aws", "mode": "deny" },
+        { "path": "~/.config/gcloud", "mode": "deny" },
+        { "path": "~/.azure", "mode": "deny" },
+        { "path": "~/.gnupg", "mode": "deny" },
+        { "path": "~/.config/op", "mode": "deny" }
+      ],
+      "envVars": [
+        { "name": "OP_SERVICE_ACCOUNT_TOKEN", "mode": "deny" },
+        { "name": "OP_WRITE_TOKEN", "mode": "deny" }
+      ]
+    }
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/hushout-hook.sh", "args": [], "timeout": 30 }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/hushout-hook.sh", "args": [], "timeout": 30 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/hushout-hook.sh", "args": [], "timeout": 10 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/hushout-hook.sh", "args": [], "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
